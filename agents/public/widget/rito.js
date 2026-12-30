@@ -63,7 +63,7 @@
     '<div id="rito-header"><div id="rito-header-copy">Rita · Soporte retirobtc.mx<span>Información educativa · no es asesoría legal/fiscal</span></div><button type="button" id="rito-close" aria-label="Cerrar chat">×</button></div>' +
     '<div id="rito-messages"></div>' +
     '<div id="rito-disclaimer">No compartas datos de pago ni montos personales.</div>' +
-    '<form id="rito-form"><textarea id="rito-input" placeholder="Escríbeme: AFORE, Fedi, calculadora…" rows="1" autocomplete="off"></textarea><button type="submit" id="rito-send">→</button></form>' +
+    '<form id="rito-form"><textarea id="rito-input" placeholder="Pregúntame lo que quieras…" rows="1" autocomplete="off"></textarea><button type="submit" id="rito-send">→</button></form>' +
     '</div>';
 
   document.head.appendChild(styles);
@@ -82,8 +82,7 @@
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     toggle.setAttribute('aria-label', open ? 'Cerrar chat Rita' : 'Abrir chat Rita');
     if (open && messages.length === 0) {
-      var greet =
-        'Hola, soy Rita. Si quieres, vemos tu retiro con Bitcoin: la calculadora, Fedi o cómo se compara con una AFORE.\n\n¿Por dónde empezamos?';
+      var greet = '¡Hola! Soy Rita. ¿Qué duda traes sobre tu retiro?';
       messages.push({ role: 'assistant', content: greet });
       appendMsg('bot', greet);
     }
@@ -239,16 +238,20 @@
             function (body) {
               var msg =
                 res.status === 429
-                  ? 'Límite de mensajes. Intenta más tarde.'
-                  : (body && body.error) || 'Error de chat';
+                  ? 'Van muchos mensajes por ahora. Vuelve en un rato y seguimos.'
+                  : (body && body.error) || 'Se me trabó esto. ¿Me lo mandas otra vez?';
               throw new Error(msg);
             },
             function () {
-              throw new Error(res.status === 429 ? 'Límite de mensajes. Intenta más tarde.' : 'Error de chat');
+              throw new Error(
+                res.status === 429
+                  ? 'Van muchos mensajes por ahora. Vuelve en un rato y seguimos.'
+                  : 'Se me trabó esto. ¿Me lo mandas otra vez?'
+              );
             }
           );
         }
-        if (!res.body) throw new Error('Sin respuesta');
+        if (!res.body) throw new Error('Se me trabó esto. ¿Me lo mandas otra vez?');
         var reader = res.body.getReader();
         var decoder = new TextDecoder();
         var full = '';
@@ -269,7 +272,7 @@
         return read();
       })
       .catch(function (err) {
-        botEl.textContent = err.message || 'No pude conectar con Rita. Intenta de nuevo.';
+        botEl.textContent = err.message || 'No me pude conectar. ¿Lo intentamos otra vez?';
       });
   });
 
