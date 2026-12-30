@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!isChatLlmConfigured()) {
-    return jsonWithCors(req, { error: 'Chat no disponible temporalmente' }, { status: 503 });
+    return jsonWithCors(req, { error: 'Ahorita no puedo contestar. Inténtalo en un rato.' }, { status: 503 });
   }
 
   try {
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   const rateBucket = `chat:ip:${ipHash ?? 'unknown'}`;
   const allowed = await checkRateLimit(rateBucket, RATE_LIMITS.chatPerHour, 60 * 60 * 1000);
   if (!allowed) {
-    return jsonWithCors(req, { error: 'Límite de mensajes alcanzado. Intenta en una hora.' }, { status: 429 });
+    return jsonWithCors(req, { error: 'Van muchos mensajes por ahora. Seguimos en una hora.' }, { status: 429 });
   }
 
   let body: unknown;
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
     return jsonWithCors(
       req,
       {
-        error: 'Chat no disponible temporalmente',
+        error: 'Se me trabó esto. ¿Me lo mandas otra vez?',
         code: 'chat_stream_failed',
         detail: message.slice(0, 180),
       },
@@ -159,6 +159,6 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     const message = e instanceof Error ? e.message : 'Unknown chat error';
     console.error('[chat] request failed', message);
-    return jsonWithCors(req, { error: 'Chat no disponible temporalmente', code: 'chat_request_failed' }, { status: 503 });
+    return jsonWithCors(req, { error: 'Se me trabó esto. ¿Me lo mandas otra vez?', code: 'chat_request_failed' }, { status: 503 });
   }
 }
